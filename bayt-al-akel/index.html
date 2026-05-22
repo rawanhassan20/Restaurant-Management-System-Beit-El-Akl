@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بيت الأكل — Bayt Al-Akel</title>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav class="navbar">
+  <a class="nav-logo" href="#" onclick="goHome()">
+    <div class="logo-icon">🍽️</div>
+    <div>
+      <span class="logo-text">بيت الأكل</span>
+      <span class="logo-sub">Bayt Al-Akel</span>
+    </div>
+  </a>
+
+  <ul class="nav-links">
+    <!-- Order modes (always visible) -->
+    <li id="nav-order-modes">
+      <div class="nav-order-mode">
+        <button class="order-mode-btn active" data-mode="delivery" onclick="setOrderMode('delivery')">🛵 Delivery</button>
+        <button class="order-mode-btn" data-mode="takeaway" onclick="setOrderMode('takeaway')">🥡 Takeaway</button>
+        <button class="order-mode-btn" data-mode="dinin" onclick="setOrderMode('dinin')">🍽️ Dine-in</button>
+      </div>
+    </li>
+
+    <!-- Reserve Table (shown after customer login) -->
+    <li id="nav-reserve-btn" class="hidden">
+      <button onclick="openReservationModal()">🪑 Reserve</button>
+    </li>
+
+    <!-- My Orders / Review (shown after customer login) -->
+    <li id="nav-review-btn" class="hidden">
+      <button onclick="openReviewModal()">⭐ Review</button>
+    </li>
+
+    <!-- Track Delivery (shown after customer login + delivery order) -->
+    <li id="nav-track-btn" class="hidden">
+      <button onclick="openTrackingModalEnhanced()">🛵 Track Order</button>
+    </li>
+
+    <!-- Language Toggle -->
+    <li>
+      <button id="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language" style="font-weight:600">
+        🌐 العربية
+      </button>
+    </li>
+
+    <!-- Location -->
+    <li>
+      <button onclick="openLocationModal()" title="Set Location">
+        📍 Location
+      </button>
+    </li>
+
+    <!-- Cart -->
+    <li class="cart-btn" style="position:relative">
+      <button onclick="openCart()">
+        🛒 Cart
+        <span id="cart-badge" class="cart-badge" style="display:none">0</span>
+      </button>
+    </li>
+
+    <!-- User info (hidden until login) -->
+    <li id="nav-user-info" class="hidden" style="font-size:0.88rem;color:var(--text-mid);padding:8px 14px;background:var(--brown-soft);border-radius:50px"></li>
+
+    <!-- Sign In -->
+    <li>
+      <button id="nav-signin-btn" class="btn-signin" onclick="openAuthModal()">
+        🔐 Sign In
+      </button>
+    </li>
+
+    <!-- Logout (hidden until login) -->
+    <li>
+      <button id="nav-logout-btn" class="hidden" onclick="logout()" style="color:var(--brown)">
+        🚪 Logout
+      </button>
+    </li>
+  </ul>
+</nav>
+
+<!-- ==================== PAGES ==================== -->
+
+<!-- HOME PAGE -->
+<div id="home-page" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🌙 Authentic Egyptian Cuisine Since 1988</div>
+      <!-- Guest view -->
+      <div id="hero-guest">
+        <h1>A Taste of Egypt's<br>Finest Heritage</h1>
+        <p>From the soulful molokhia to the regal hamam mahshi — savour dishes passed down through generations.</p>
+      </div>
+      <!-- Logged-in customer view -->
+      <div id="hero-user" class="hidden">
+        <h1 id="hero-welcome-text">Welcome back!</h1>
+        <p id="hero-welcome-sub">What are you craving today?</p>
+        <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="openReservationModal()" id="hero-reserve-btn" style="display:none">🪑 Reserve a Table</button>
+          <button class="btn btn-secondary" style="color:white;border-color:rgba(255,255,255,0.4)" onclick="openReviewModal()" id="hero-review-btn" style="display:none">⭐ Leave a Review</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Section -->
+  <div class="section-header">
+    <h2>Our Menu</h2>
+    <div class="divider">
+      <span></span><span class="star">✦</span><span></span>
+    </div>
+    <p>Authentic Egyptian dishes made with love and tradition</p>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="category-tabs">
+    <button class="category-tab active" data-cat="all"         onclick="filterCategory('all')">🍴 All Dishes</button>
+    <button class="category-tab"        data-cat="Tagines"     onclick="filterCategory('Tagines')">🏺 Tagines</button>
+    <button class="category-tab"        data-cat="Main Dishes" onclick="filterCategory('Main Dishes')">🍛 Main Dishes</button>
+    <button class="category-tab"        data-cat="Appetizers"  onclick="filterCategory('Appetizers')">🫙 Appetizers</button>
+    <button class="category-tab"        data-cat="Desserts"    onclick="filterCategory('Desserts')">🍮 Desserts</button>
+    <button class="category-tab"        data-cat="Drinks"      onclick="filterCategory('Drinks')">☕ Drinks</button>
+  </div>
+
+  <!-- Menu Grid -->
+  <div class="menu-grid" id="menu-grid"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-logo">بيت الأكل — Bayt Al-Akel</div>
+    <p>📍 12 Nile Corniche Street, Cairo, Egypt &nbsp;|&nbsp; 📞 +20 2 1234 5678</p>
+    <p style="margin-top:0.5rem;opacity:0.6;font-size:0.8rem">© 2025 Bayt Al-Akel. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- EMPLOYEE DASHBOARD PAGE -->
+<div id="employee-page" class="page">
+  <div class="section-header" style="padding-top:3rem">
+    <h2>Employee Dashboard</h2>
+    <div class="divider"><span></span><span class="star">✦</span><span></span></div>
+    <p>Welcome to your work portal</p>
+  </div>
+
+  <div style="max-width:900px;margin:0 auto;padding:0 2rem 3rem">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-info">
+          <h4 id="emp-dash-name">—</h4>
+          <p>Employee Name</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🪪</div>
+        <div class="stat-info">
+          <h4 id="emp-dash-id">—</h4>
+          <p>Employee ID</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏰</div>
+        <div class="stat-info">
+          <h4 id="emp-dash-shift">—</h4>
+          <p>Current Shift</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+          <h4 id="emp-dash-salary">—</h4>
+          <p>Monthly Salary</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-info">
+          <h4 id="emp-dash-hire">—</h4>
+          <p>Hire Date</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="data-table-wrap">
+      <div class="data-table-head">
+        <h3>Today's Orders Queue</h3>
+        <button class="btn btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="renderEmployeeOrdersQueue()">🔄 Refresh</button>
+      </div>
+      <table>
+        <thead><tr><th>Order</th><th>Items</th><th>Mode</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="emp-orders-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="data-table-wrap" style="margin-top:1.5rem">
+      <div class="data-table-head">
+        <h3>Reservations</h3>
+        <button class="btn btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="renderEmployeeReservationsTable()">🔄 Refresh</button>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Customer</th><th>Table</th><th>Guests</th><th>Date & Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="emp-reservations-tbody"></tbody>
+      </table>
+    </div>
+
+    <div style="text-align:center;margin-top:1rem;color:var(--text-mid)">
+      Staff can manage reservations and update order status directly. Chefs see upcoming orders and can move them through Preparing → Ready → Delivered.
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem">
+      <button class="btn btn-secondary" onclick="goHome()">🏠 Back to Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGER PAGE -->
+<div id="manager-page" class="page">
+  <div class="manager-layout">
+    <!-- Sidebar -->
+    <aside class="manager-sidebar">
+      <div class="sidebar-title">Manager Panel</div>
+      <ul class="sidebar-nav">
+        <li><a href="#" class="active" onclick="showManagerSection('dashboard')">📊 Dashboard</a></li>
+        <li><a href="#" onclick="showManagerSection('employees')">👥 Employees</a></li>
+        <li><a href="#" onclick="showManagerSection('shifts')">⏰ Shifts</a></li>
+        <li><a href="#" onclick="showManagerSection('menu')">🍽️ Menu</a></li>
+        <li><a href="#" onclick="showManagerSection('offers')">🏷️ Offers</a></li>
+        <li><a href="#" onclick="showManagerSection('ingredients')">🧂 Ingredients</a></li>
+        <li><a href="#" onclick="showManagerSection('orders')">📦 Orders</a></li>
+        <li><a href="#" onclick="showManagerSection('reservations')">🪑 Reservations</a></li>
+        <li><a href="#" onclick="showManagerSection('reviews')">⭐ Reviews</a></li>
+        <li><a href="#" onclick="showManagerSection('payroll')">💰 Payroll</a></li>
+        <li><a href="#" onclick="showManagerSection('expenses')">💸 Expenses</a></li>
+        <li><a href="#" onclick="showManagerSection('assistant')">🤖 AI Assistant</a></li>
+        <li><a href="#" onclick="goHome()" style="color:var(--text-light);margin-top:2rem">🏠 Back to Menu</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="manager-main">
+
+      <!-- DASHBOARD -->
+      <div id="mgr-dashboard" class="manager-page active">
+        <h2>📊 Overview</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-info"><h4>3</h4><p>Today's Orders</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-info"><h4>600 EGP</h4><p>Today's Revenue</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info"><h4 id="emp-count">—</h4><p>Employees</p></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🍽️</div>
+            <div class="stat-info"><h4 id="menu-count">—</h4><p>Menu Items</p></div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <div class="data-table-head"><h3>Recent Orders</h3></div>
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Employee</th><th>Items</th><th>Total</th><th>Mode</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody id="orders-tbody-dash"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES -->
+      <div id="mgr-employees" class="manager-page">
+        <h2>👥 Employee Management</h2>
+
+        <!-- Add Employee Form -->
+        <div class="data-table-wrap" style="margin-bottom:1.5rem">
+          <div class="data-table-head"><h3>➕ Add New Employee</h3></div>
+          <div style="padding:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;align-items:end">
+            <div class="form-group" style="margin:0">
+              <label>Full Name *</label>
+              <input id="emp-name-new" type="text" placeholder="e.g. Ahmed Hassan">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Salary (EGP) *</label>
+              <input id="emp-salary-new" type="number" placeholder="e.g. 4500">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Shift *</label>
+              <select id="emp-shift-new">
+                <option value="Morning">Morning</option>
+                <option value="Evening">Evening</option>
+                <option value="Night">Night</option>
+                <option value="Full Day">Full Day</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Password *</label>
+              <input id="emp-pass-new" type="password" placeholder="Set password">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Hire Date</label>
+              <input id="emp-hire-new" type="date">
+            </div>
+            <div></div>
+            <button class="btn btn-primary" onclick="addEmployee()">➕ Add Employee</button>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <div class="data-table-head"><h3>All Employees</h3></div>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Hire Date</th><th>Salary</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="employees-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SHIFTS -->
+      <div id="mgr-shifts" class="manager-page">
+        <h2>⏰ Employee Shifts</h2>
+        <div class="data-table-wrap">
+          <div class="data-table-head"><h3>Current Shift Schedule</h3></div>
+          <table>
+            <thead><tr><th>Employee</th><th>Role</th><th>Day</th><th>Hours</th><th>Actions</th></tr></thead>
+            <tbody id="shifts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MENU -->
+      <div id="mgr-menu" class="manager-page">
+        <h2>🍽️ Menu Management</h2>
+
+        <div class="data-table-wrap" style="margin-bottom:1.5rem">
+          <div class="data-table-head"><h3>➕ Add Menu Item</h3></div>
+          <div style="padding:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;align-items:end">
+            <div class="form-group" style="margin:0">
+              <label>Name (English) *</label>
+              <input id="mi-name-new" type="text" placeholder="e.g. Grilled Chicken">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Name (Arabic)</label>
+              <input id="mi-namear-new" type="text" placeholder="e.g. دجاج مشوي">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Price (EGP) *</label>
+              <input id="mi-price-new" type="number" placeholder="e.g. 75">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Category *</label>
+              <select id="mi-cat-new">
+                <option value="1">Main Dishes</option>
+                <option value="2">Appetizers</option>
+                <option value="3">Dessert</option>
+                <option value="4">Drinks</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Emoji</label>
+              <input id="mi-emoji-new" type="text" placeholder="🍽️" maxlength="4">
+            </div>
+            <button class="btn btn-primary" onclick="addMenuItem()" style="height:46px">➕ Add Item</button>
+            <div class="form-group" style="margin:0;grid-column:1/-1">
+              <label>Description</label>
+              <input id="mi-desc-new" type="text" placeholder="Short description of the dish">
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <div class="data-table-head"><h3>Current Menu</h3></div>
+          <table>
+            <thead><tr><th>Dish</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+            <tbody id="menu-mgr-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INGREDIENTS -->
+      <div id="mgr-ingredients" class="manager-page">
+        <h2>🧂 Inventory & Ingredients</h2>
+
+        <div class="data-table-wrap" style="margin-bottom:1.5rem">
+          <div class="data-table-head"><h3>➕ Add Ingredient</h3></div>
+          <div style="padding:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1rem;align-items:end">
+            <div class="form-group" style="margin:0">
+              <label>Ingredient Name *</label>
+              <input id="ing-name-new" type="text" placeholder="e.g. Chicken">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Quantity *</label>
+              <input id="ing-qty-new" type="number" step="0.1" placeholder="e.g. 10">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Unit *</label>
+              <select id="ing-unit-new">
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="pcs">pcs</option>
+                <option value="L">L</option>
+                <option value="ml">ml</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Min Stock</label>
+              <input id="ing-min-new" type="number" step="0.1" placeholder="e.g. 3">
+            </div>
+            <button class="btn btn-primary" onclick="addIngredient()" style="grid-column:4;height:46px;margin-top:8px">➕ Add</button>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <div class="data-table-head">
+            <h3>Current Inventory</h3>
+            <span style="font-size:0.8rem;color:var(--text-light)">🔴 Red = Low Stock</span>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Ingredient</th><th>Quantity</th><th>Min Stock</th><th>Actions</th></tr></thead>
+            <tbody id="ingredients-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div id="mgr-orders" class="manager-page">
+        <h2>📦 Orders Management</h2>
+        <div id="mgr-new-order-alert" style="display:none;background:#fff3cd;border:1.5px solid #f0c050;border-radius:10px;padding:1rem 1.5rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:1rem">
+          <span style="font-size:1.5rem">🔔</span>
+          <div><b style="color:#7a5200">New Order Received!</b><br><span id="mgr-new-order-text" style="font-size:0.9rem;color:#7a5200"></span></div>
+          <button onclick="document.getElementById('mgr-new-order-alert').style.display='none'" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:1.1rem">✕</button>
+        </div>
+        <div class="data-table-wrap">
+          <div class="data-table-head">
+            <h3>All Orders</h3>
+            <button class="btn btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="renderOrdersTable()">🔄 Refresh</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Employee</th><th>Items</th><th>Total</th><th>Mode</th><th>Status</th><th>Time</th><th>Update</th></tr></thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OFFERS -->
+      <div id="mgr-offers" class="manager-page">
+        <h2>🏷️ Offers & Discounts</h2>
+        <div class="data-table-wrap" style="margin-bottom:1.5rem">
+          <div class="data-table-head"><h3>➕ Add New Offer</h3></div>
+          <div style="padding:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;align-items:end">
+            <div class="form-group" style="margin:0">
+              <label>Offer Title *</label>
+              <input id="offer-title-new" type="text" placeholder="e.g. Ramadan Special">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Menu Item *</label>
+              <select id="offer-item-new"><option value="">Loading...</option></select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Discount % *</label>
+              <input id="offer-disc-new" type="number" placeholder="e.g. 20" min="1" max="100">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Start Date *</label>
+              <input id="offer-start-new" type="date">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>End Date *</label>
+              <input id="offer-end-new" type="date">
+            </div>
+            <button class="btn btn-primary" onclick="addOffer()" style="height:46px">➕ Add Offer</button>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <div class="data-table-head"><h3>Active Offers</h3></div>
+          <table>
+            <thead><tr><th>Title</th><th>Item</th><th>Discount</th><th>Valid Until</th><th>Actions</th></tr></thead>
+            <tbody id="offers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div id="mgr-expenses" class="manager-page">
+        <h2>💸 Expenses Management</h2>
+
+        <!-- Add Expense Form -->
+        <div class="data-table-wrap" style="margin-bottom:1.5rem">
+          <div class="data-table-head"><h3>➕ Add New Expense</h3></div>
+          <div style="padding:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;align-items:end">
+            <div class="form-group" style="margin:0">
+              <label>Description *</label>
+              <input id="exp-desc-new" type="text" placeholder="e.g. Monthly electricity bill">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Amount (EGP) *</label>
+              <input id="exp-amount-new" type="number" step="0.01" placeholder="e.g. 3500">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Category *</label>
+              <select id="exp-cat-new">
+                <option value="Utilities">⚡ Utilities</option>
+                <option value="Ingredients">🧂 Ingredients</option>
+                <option value="Maintenance">🔧 Maintenance</option>
+                <option value="Marketing">📣 Marketing</option>
+                <option value="Salaries">💰 Salaries</option>
+                <option value="Other">📦 Other</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Date *</label>
+              <input id="exp-date-new" type="date">
+            </div>
+            <div></div>
+            <button class="btn btn-primary" onclick="addExpense()" style="height:46px">➕ Add Expense</button>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="stats-grid" style="margin-bottom:1.5rem" id="expenses-summary"></div>
+
+        <!-- Expenses Table -->
+        <div class="data-table-wrap">
+          <div class="data-table-head">
+            <h3>All Expenses</h3>
+            <button class="btn btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="renderExpensesTable()">🔄 Refresh</button>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Description</th><th>Category</th><th>Amount</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="expenses-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RESERVATIONS -->
+      <div id="mgr-reservations" class="manager-page">
+        <h2>🪑 Reservations</h2>
+        <div class="data-table-wrap">
+          <div class="data-table-head">
+            <h3>All Reservations</h3>
+            <button class="btn btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="renderReservationsTable()">🔄 Refresh</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Table</th><th>Guests</th><th>Date & Time</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody id="reservations-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div id="mgr-assistant" class="manager-page">
+        <h2>🤖 AI Assistant</h2>
+        <div class="assistant-card">
+          <p>Ask questions about your restaurant data and I will answer from the database.</p>
+          <textarea id="assistant-question" placeholder="مثلاً: كام طلب النهاردة؟ أو حالة السائقين؟" rows="4" style="width:100%;padding:1rem;border:1px solid var(--brown-soft);border-radius:12px;margin:1rem 0;font-family:inherit"></textarea>
+          <button class="btn btn-primary" style="width:100%;margin-bottom:1rem" onclick="sendManagerQuestion()">Ask AI Assistant</button>
+          <div id="assistant-response" style="min-height:200px;background:var(--cream);border-radius:14px;padding:1rem;color:var(--text-dark);line-height:1.6"></div>
+        </div>
+      </div>
+
+      <div id="mgr-reviews" class="manager-page">
+        <h2>⭐ Customer Reviews</h2>
+        <div class="data-table-wrap">
+          <div class="data-table-head">
+            <h3>All Customer Reviews</h3>
+            <button class="btn btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="renderReviewsTable()">🔄 Refresh</button>
+          </div>
+          <table>
+            <thead><tr><th>Customer</th><th>Order ID</th><th>Food Rating</th><th>Service Rating</th><th>Driver Rating</th><th>Comment</th><th>Date</th></tr></thead>
+            <tbody id="reviews-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAYROLL -->
+      <div id="mgr-payroll" class="manager-page">
+        <h2>💰 Payroll Management</h2>
+        <div class="data-table-wrap">
+          <div class="data-table-head">
+            <h3>Employee Payroll</h3>
+            <button class="btn btn-secondary" style="padding:6px 14px;font-size:0.85rem" onclick="renderPayrollTable()">🔄 Refresh</button>
+          </div>
+          <table>
+            <thead><tr><th>Employee ID</th><th>Name</th><th>Basic Salary</th><th>Bonuses</th><th>Deductions</th><th>Net Salary</th><th>Payment Date</th><th>Status</th></tr></thead>
+            <tbody id="payroll-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+
+    <!-- Step 1: Role Select -->
+    <div id="step-role-select" class="auth-step">
+      <div class="modal-header">
+        <div class="modal-icon">🍽️</div>
+        <h2>Welcome Back</h2>
+        <p>How are you joining us today?</p>
+      </div>
+      <div class="role-selector">
+        <div class="role-card" onclick="selectRole('customer', this)">
+          <div class="role-icon">🧑‍🍽️</div>
+          <div class="role-name">Customer</div>
+          <div class="role-desc">Order food & browse menu</div>
+        </div>
+        <div class="role-card" onclick="selectRole('employee', this)">
+          <div class="role-icon">👷</div>
+          <div class="role-name">Employee</div>
+          <div class="role-desc">Staff & management access</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="proceedFromRole()">
+        Continue →
+      </button>
+    </div>
+
+    <!-- Step 2a: Customer Auth -->
+    <div id="step-customer-auth" class="auth-step hidden">
+      <div class="modal-header">
+        <div class="modal-icon">🧑‍🍽️</div>
+        <h2>Customer Portal</h2>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchCustomerTab('signin')">Sign In</button>
+        <button class="auth-tab" onclick="switchCustomerTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <div id="signin-form">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input id="ci-email" type="email" placeholder="your@email.com" value="ahmed@mail.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="ci-pass" type="password" placeholder="••••••••" value="123456789">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doCustomerSignIn()">
+          🔐 Sign In
+        </button>
+        <p class="text-center mt-1" style="font-size:0.8rem;color:var(--text-light)">
+          Demo: ahmed@mail.com / 123456789 &nbsp;|&nbsp; layla@mail.com / 1234
+        </p>
+      </div>
+
+      <!-- Sign Up Form -->
+      <div id="signup-form" class="hidden">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input id="cu-name" type="text" placeholder="e.g. Amira Hassan">
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input id="cu-email" type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Phone Number * 📱</label>
+          <input id="cu-phone" type="tel" placeholder="e.g. 01012345678" required>
+        </div>
+        <div class="form-group">
+          <label>Password *</label>
+          <input id="cu-pass" type="password" placeholder="Choose a password">
+        </div>
+        <div class="form-group">
+          <label>Delivery Address</label>
+          <input id="cu-addr" type="text" placeholder="e.g. 5 Tahrir St, Cairo">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doCustomerSignUp()">
+          ✨ Create Account
+        </button>
+      </div>
+
+      <div class="divider-text">or</div>
+      <button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="showAuthStep('role-select')">
+        ← Back
+      </button>
+    </div>
+
+    <!-- Step 2b: Employee Type Select -->
+    <div id="step-employee-type-select" class="auth-step hidden">
+      <div class="modal-header">
+        <div class="modal-icon">👷</div>
+        <h2>Employee Access</h2>
+        <p>Select your role within the team</p>
+      </div>
+      <div class="role-selector">
+        <div class="role-card emp-type-card" onclick="selectEmployeeType('employee', this)">
+          <div class="role-icon">🧑‍🍳</div>
+          <div class="role-name">Staff</div>
+          <div class="role-desc">Kitchen & service staff</div>
+        </div>
+        <div class="role-card emp-type-card" onclick="selectEmployeeType('manager', this)">
+          <div class="role-icon">👔</div>
+          <div class="role-name">Manager</div>
+          <div class="role-desc">Full restaurant control</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="proceedFromEmpType()">
+        Continue →
+      </button>
+      <div class="divider-text">or</div>
+      <button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="showAuthStep('role-select')">
+        ← Back
+      </button>
+    </div>
+
+    <!-- Step 3a: Employee Sign In -->
+    <div id="step-employee-signin" class="auth-step hidden">
+      <div class="modal-header">
+        <div class="modal-icon">🧑‍🍳</div>
+        <h2>Staff Sign In</h2>
+        <p>Enter your employee credentials</p>
+      </div>
+      <div class="form-group">
+        <label>Employee ID / National ID / Name</label>
+        <input id="emp-id" type="text" placeholder="e.g. 1 or 29001011234 or Ali Hassan">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="emp-pass" type="password" placeholder="Ask your manager for your password">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doEmployeeSignIn()">
+        🔐 Sign In
+      </button>
+      <p class="text-center mt-1" style="font-size:0.8rem;color:var(--text-light)">
+        Use your Employee ID, National ID, or full name
+      </p>
+      <div class="divider-text">or</div>
+      <button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="showAuthStep('employee-type-select')">
+        ← Back
+      </button>
+    </div>
+
+    <!-- Step 3b: Manager Sign In -->
+    <div id="step-manager-signin" class="auth-step hidden">
+      <div class="modal-header">
+        <div class="modal-icon">👔</div>
+        <h2>Manager Sign In</h2>
+        <p>Full access to restaurant management</p>
+      </div>
+      <div class="form-group">
+        <label>Manager Username</label>
+        <input id="mgr-id" type="text" placeholder="e.g. khaled_mgr">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="mgr-pass" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doManagerSignIn()">
+        🔐 Sign In as Manager
+      </button>
+      <p class="text-center mt-1" style="font-size:0.8rem;color:var(--text-light)">
+        Use: khaled_mgr / 1234567 &nbsp;|&nbsp; rania_mgr / 123456
+      </p>
+      <div class="divider-text">or</div>
+      <button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="showAuthStep('employee-type-select')">
+        ← Back
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div id="location-modal" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeLocationModal()">✕</button>
+    <div class="modal-header">
+      <div class="modal-icon">📍</div>
+      <h2>Delivery Location</h2>
+      <p>Enter your address for delivery</p>
+    </div>
+    <div class="form-group">
+      <label>Street Address</label>
+      <input id="loc-input" type="text" placeholder="e.g. 15 Tahrir St, Cairo">
+    </div>
+    <div class="form-group">
+      <label>Nearest Landmark (optional)</label>
+      <input type="text" placeholder="e.g. Beside El-Azhar Mosque">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveLocation()">
+      📍 Save Location
+    </button>
+  </div>
+</div>
+
+<!-- TABLE DETAILS MODAL (for Dine-in orders) -->
+<div id="table-details-modal" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('table-details-modal')">✕</button>
+    <div class="modal-header">
+      <div class="modal-icon">🪑</div>
+      <h2>Your Table Information</h2>
+      <p>Please provide your table details</p>
+    </div>
+    <div class="form-group">
+      <label>Table Number *</label>
+      <input id="table-number-input" type="number" placeholder="e.g. 5" min="1">
+    </div>
+    <div class="form-group">
+      <label>Location Type *</label>
+      <select id="table-type-select">
+        <option value="">Select location type</option>
+        <option value="Bar">🍸 Bar</option>
+        <option value="VIP">👑 VIP</option>
+        <option value="Indoor">🏠 Indoor</option>
+        <option value="Outdoor">🌳 Outdoor</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Number of Guests *</label>
+      <input id="guests-count-input" type="number" placeholder="e.g. 4" min="1" max="20">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitTableDetails()">
+      ✅ Confirm Table & Continue
+    </button>
+  </div>
+</div>
+
+<!-- CART SIDEBAR -->
+<div id="cart-sidebar" class="cart-sidebar">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="modal-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="empty-cart">
+      <div class="empty-icon">🛒</div>
+      <p>Your cart is empty</p>
+    </div>
+  </div>
+  <div class="cart-footer hidden" id="cart-footer">
+    <div id="delivery-loc-wrap" class="location-input-wrap">
+      <div class="form-group" style="margin-bottom:0.7rem">
+        <label>📍 Delivery Address</label>
+        <input id="delivery-address" type="text" placeholder="Enter your delivery address">
+      </div>
+    </div>
+    <div id="dinin-table-wrap" class="dinin-table-wrap hidden" style="margin-bottom:1rem">
+      <div class="form-group" style="margin-bottom:0.7rem">
+        <label>Table Number *</label>
+        <input id="dinin-table-number-input" type="number" placeholder="e.g. 5" min="1">
+      </div>
+      <div class="form-group" style="margin-bottom:0.7rem">
+        <label>Location Type *</label>
+        <select id="dinin-table-type-select">
+          <option value="">Select location type</option>
+          <option value="Bar">🍸 Bar</option>
+          <option value="VIP">👑 VIP</option>
+          <option value="Indoor">🏠 Indoor</option>
+          <option value="Outdoor">🌳 Outdoor</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0.7rem">
+        <label>Number of Guests *</label>
+        <input id="dinin-guests-count-input" type="number" placeholder="e.g. 4" min="1" max="20">
+      </div>
+    </div>
+    <div class="cart-total">
+      <span>Subtotal</span><span id="cart-subtotal">0 EGP</span>
+    </div>
+    <div class="cart-total" style="font-size:0.9rem;font-weight:400;color:var(--text-light)">
+      <span>Delivery</span><span id="cart-delivery">25 EGP</span>
+    </div>
+    <div class="cart-total" style="font-size:1.1rem;border-top:2px solid var(--brown-soft);padding-top:0.7rem;margin-top:0.3rem">
+      <span>Total</span><span class="total-price" id="cart-total-price">0 EGP</span>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="placeOrder()">
+      ✅ Place Order
+    </button>
+  </div>
+</div>
+
+<!-- ==================== INVOICE MODAL ==================== -->
+<div id="invoice-modal" class="modal-overlay">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('invoice-modal')">✕</button>
+    <div class="modal-header">
+      <div class="modal-icon">🧾</div>
+      <h2>Your Invoice</h2>
+      <p id="invoice-subtitle"></p>
+    </div>
+    <div id="invoice-body"></div>
+    <!-- Payment Method -->
+    <div style="margin:1rem 0">
+      <p style="font-weight:600;color:var(--brown);margin-bottom:0.7rem;font-size:0.95rem">💳 Payment Method</p>
+      <div style="display:flex;gap:0.8rem">
+        <label style="flex:1;display:flex;align-items:center;gap:0.6rem;padding:0.8rem 1rem;border:2px solid var(--gold-light);border-radius:10px;cursor:pointer;transition:all 0.2s" id="pay-cash-label">
+          <input type="radio" name="payment" value="cash" id="pay-cash" checked onchange="selectPayment('cash')" style="accent-color:var(--gold-dark)">
+          <span>💵 Cash</span>
+        </label>
+        <label style="flex:1;display:flex;align-items:center;gap:0.6rem;padding:0.8rem 1rem;border:2px solid var(--gold-light);border-radius:10px;cursor:pointer;transition:all 0.2s" id="pay-visa-label">
+          <input type="radio" name="payment" value="visa" id="pay-visa" onchange="selectPayment('visa')" style="accent-color:var(--gold-dark)">
+          <span>💳 Card / Visa</span>
+        </label>
+      </div>
+
+      <!-- Visa form — shown only when visa is selected for delivery -->
+      <div id="visa-fields" style="display:none;margin-top:1rem;background:var(--cream);border-radius:12px;padding:1rem;border:1.5px solid var(--gold-light)">
+        <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:0.9rem;display:flex;align-items:center;gap:6px">
+          🔒 Secure card details — not stored
+        </p>
+        <div class="form-group" style="margin-bottom:0.8rem">
+          <label>Cardholder Name</label>
+          <input id="visa-name" type="text" placeholder="e.g. Ahmed Mohamed" autocomplete="cc-name">
+        </div>
+        <div class="form-group" style="margin-bottom:0.8rem">
+          <label>Card Number</label>
+          <input id="visa-number" type="text" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number" oninput="formatCardNumber(this)">
+        </div>
+        <div style="display:flex;gap:0.8rem">
+          <div class="form-group" style="margin-bottom:0;flex:1">
+            <label>Expiry Date</label>
+            <input id="visa-expiry" type="text" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp" oninput="formatExpiry(this)">
+          </div>
+          <div class="form-group" style="margin-bottom:0;flex:1">
+            <label>CVV</label>
+            <input id="visa-cvv" type="password" placeholder="•••" maxlength="4" autocomplete="cc-csc">
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Phone Number Field (Required) -->
+    <div class="form-group" style="margin-top:1rem;margin-bottom:0.8rem">
+      <label>📱 Phone Number *</label>
+      <input id="order-phone" type="tel" placeholder="e.g. 01012345678" required>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="confirmPayment()">
+      ✅ Confirm & Pay
+    </button>
+  </div>
+</div>
+
+<!-- ==================== DELIVERY TRACKING MODAL ==================== -->
+<div id="tracking-modal" class="modal-overlay">
+  <div class="modal" style="max-width:420px">
+    <button class="modal-close" onclick="closeModal('tracking-modal')">✕</button>
+    <div class="modal-header">
+      <div class="modal-icon">🛵</div>
+      <h2>Track Your Delivery</h2>
+      <p>Live delivery status</p>
+    </div>
+    <div id="tracking-body"></div>
+  </div>
+</div>
+
+<!-- ==================== TABLE RESERVATION MODAL ==================== -->
+<div id="reservation-modal" class="modal-overlay">
+  <div class="modal" style="max-width:500px">
+    <button class="modal-close" onclick="closeModal('reservation-modal')">✕</button>
+    <div class="modal-header">
+      <div class="modal-icon">🪑</div>
+      <h2>Reserve a Table</h2>
+      <p>Book your spot at Bayt Al-Akel</p>
+    </div>
+    <div class="form-group">
+      <label>Select Table</label>
+      <select id="res-table-select" onchange="onTableSelectChange(this)">
+        <option value="">⏳ Loading tables...</option>
+      </select>
+    </div>
+    <div id="res-table-info" style="display:none;background:var(--cream);border-radius:10px;padding:0.8rem 1rem;margin-bottom:1rem;font-size:0.88rem;color:var(--text-mid)"></div>
+    <div class="form-group">
+      <label>Number of Guests *</label>
+      <input id="res-guests" type="number" placeholder="e.g. 4" min="1" max="20">
+    </div>
+    <div class="form-group">
+      <label>Date & Time *</label>
+      <input id="res-datetime" type="datetime-local">
+    </div>
+    <div class="form-group">
+      <label>Additional Notes (optional)</label>
+      <textarea id="res-notes" rows="2" placeholder="e.g. Birthday celebration, need high chair..." style="width:100%;padding:0.7rem 1rem;border:1.5px solid var(--brown-soft);border-radius:10px;font-family:inherit;resize:vertical"></textarea>
+    </div>
+    <div id="res-availability" style="margin-bottom:0.8rem"></div>
+    <div style="display:flex;gap:0.7rem">
+      <button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="checkTableAvailability()">🔍 Check Availability</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="submitReservation()">✅ Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REVIEW MODAL ==================== -->
+<div id="review-modal" class="modal-overlay">
+  <div class="modal" style="max-width:440px">
+    <button class="modal-close" onclick="closeModal('review-modal')">✕</button>
+    <div class="modal-header">
+      <div class="modal-icon">⭐</div>
+      <h2>Leave a Review</h2>
+      <p id="review-subtitle"></p>
+    </div>
+    <div id="review-body"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:1rem" onclick="submitReview()">
+      ⭐ Submit Review
+    </button>
+  </div>
+</div>
+
+<!-- ==================== UNIVERSAL EDIT MODAL ==================== -->
+<div id="edit-modal" class="modal-overlay">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+    <div class="modal-header">
+      <div class="modal-icon" id="edit-modal-icon">✏️</div>
+      <h2 id="edit-modal-title">Edit</h2>
+    </div>
+    <div id="edit-modal-body"></div>
+    <div style="display:flex;gap:0.7rem;margin-top:1.2rem">
+      <button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="closeModal('edit-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center" id="edit-modal-save-btn" onclick="saveEditModal()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" class="toast-container"></div>
+  <script src="script.js"></script>
+</body>
+</html>
